@@ -1060,6 +1060,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'input[name="feed[type]"][value="Feeds::QueryFeed"]'
     assert_select 'textarea[name="feed[query]"]'
     assert_select 'select[name="feed[query_scope]"] option', count: 3
+    assert_select 'select[name="feed[query_scope]"] option[value="network"]', text: "All participating public radio podcasts"
   end
 
   test "previews what a query finds" do
@@ -1108,5 +1109,14 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
 
     put podcast_feed_url(podcast, feed), params: {feed: {title: "Renamed", lock_version: feed.lock_version}}
     assert_requested(:post, "https://rss.neuralweb.dev/feed.xml", times: 1) # the query did not change
+  end
+
+  test "shows a feed's RSS as it would be published" do
+    query_feed = Feeds::QueryFeed.create!(podcast: podcast, title: "Climate", query: "climate", private: false)
+    get podcast_feed_url(podcast, query_feed, format: :rss)
+
+    assert_response :success
+    assert_equal "application/rss+xml", response.media_type
+    assert_includes response.body, "<rss"
   end
 end

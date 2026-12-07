@@ -9,6 +9,8 @@ class Feeds::QueryFeed < Feed
   SCOPES = %w[podcast station network].freeze
   DEFAULT_COUNT = 50
   REFRESH_EVERY = 6.hours
+  # Episodes of any age can match: the archive is half the point.
+  ARCHIVE_START = Date.new(2000, 1, 1)
 
   # A result of the query, with the Feeder episode it names (nil when that episode is not in Feeder).
   Match = Struct.new(:result, :episode, keyword_init: true)
@@ -69,9 +71,8 @@ class Feeds::QueryFeed < Feed
 
   # What the query finds now, without changing the feed.
   def preview(count: display_episodes_count || DEFAULT_COUNT)
-    podcasts = scope_podcasts.includes(:default_feed).to_a
-    urls = podcasts.filter_map { |p| p.default_feed&.public_url }
-    answer = NeuralWeb.search(query, feed_urls: urls, limit: count)
+    podcasts = scope_podcasts.to_a
+    answer = NeuralWeb.search(query, feed_urls: public_feed_urls(podcasts), limit: count, since: ARCHIVE_START)
     episodes = find_episodes(answer.results.map(&:guid), podcasts.map(&:id))
     matches = answer.results.map { |r| Match.new(result: r, episode: episodes[r.guid]) }
     Preview.new(matches: matches, feeds_indexed: answer.feeds_indexed, feeds_asked: answer.feeds_asked)
@@ -120,6 +121,13 @@ class Feeds::QueryFeed < Feed
   def station_podcasts
     account = podcast&.prx_account_uri
     account.present? ? Podcast.where(prx_account_uri: account) : Podcast.where(id: podcast_id)
+  end
+
+  # Every public feed of the scope's podcasts: a show is often listed under a feed other than its default.
+  def public_feed_urls(podcasts)
+    Feed.where(podcast_id: podcasts.map(&:id), private: false)
+      .where("feeds.type IS DISTINCT FROM ?", self.class.name) # a query feed is not a show
+      .includes(:podcast).filter_map(&:public_url).uniq
   end
 
   # {NeuralWeb guid => Episode}, among the scope's podcasts: by original_guid for imported episodes,

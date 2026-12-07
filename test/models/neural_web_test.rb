@@ -7,12 +7,14 @@ describe NeuralWeb do
   it "posts the query and the scope's feed URLs and reads the matching episodes" do
     stub_neural_web([["prx_300_abc", "Carbon capture", "The World"]], indexed: "1/2")
 
-    answer = NeuralWeb.search("climate politics", feed_urls: ["https://a.test/f", "https://b.test/f"], limit: 500)
+    answer = NeuralWeb.search("climate politics", feed_urls: ["https://a.test/f", "https://b.test/f"], limit: 500,
+      since: Date.new(2000, 1, 1))
 
     assert_requested(:post, "https://rss.neuralweb.dev/feed.xml") do |req|
       form = URI.decode_www_form(req.body)
       assert_equal "climate politics", form.assoc("q").last
       assert_equal "100", form.assoc("limit").last # NeuralWeb's maximum
+      assert_equal "2000-01-01", form.assoc("since").last
       assert_equal ["https://a.test/f", "https://b.test/f"], form.select { |k, _| k == "feed" }.map(&:last)
     end
     _(answer.feeds_indexed).must_equal 1

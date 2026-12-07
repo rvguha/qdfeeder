@@ -18,16 +18,18 @@ class NeuralWeb
   Result = Struct.new(:guid, :title, :description, :published_at, :enclosure_url, :show, :category, keyword_init: true)
   Answer = Struct.new(:results, :feeds_indexed, :feeds_asked, keyword_init: true)
 
-  def self.search(query, feed_urls:, limit:)
-    new.search(query, feed_urls: feed_urls, limit: limit)
+  def self.search(query, feed_urls:, limit:, since: nil)
+    new.search(query, feed_urls: feed_urls, limit: limit, since: since)
   end
 
-  def search(query, feed_urls:, limit:)
+  # since: the earliest publication date (NeuralWeb's default is the last few weeks)
+  def search(query, feed_urls:, limit:, since: nil)
     query = query.to_s.squish
     raise ArgumentError, "a query is required" if query.blank?
     raise NotIndexedError, "no podcasts in scope" if feed_urls.blank?
 
     form = [["q", query], ["collection", collection], ["limit", limit.to_i.clamp(1, MAX_LIMIT)]]
+    form << ["since", since.to_date.iso8601] if since
     form += feed_urls.uniq.map { |url| ["feed", url] }
     response = connection.post("feed.xml", URI.encode_www_form(form))
     indexed, asked = response.headers["x-feeds-indexed"].to_s.split("/").map(&:to_i)

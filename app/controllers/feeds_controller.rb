@@ -8,9 +8,15 @@ class FeedsController < ApplicationController
   end
 
   # GET /feeds/1
+  # GET /feeds/1.rss: the feed as it would be published now
   def show
     @feed.assign_attributes(feed_params)
     authorize @feed
+
+    respond_to do |format|
+      format.html
+      format.rss { render xml: FeedBuilder.new(@podcast, @feed).to_feed_xml, content_type: "application/rss+xml" }
+    end
   end
 
   # GET /feeds/new

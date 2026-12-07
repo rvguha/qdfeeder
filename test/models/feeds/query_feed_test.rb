@@ -13,6 +13,9 @@ describe Feeds::QueryFeed do
 
   before do
     [podcast, sibling, participant, outsider].each_with_index { |p, i| p.default_feed.update!(url: "https://feeds.test/#{i}") }
+    # a show's public feed may be one besides its default; a private one is not searched
+    create(:feed, podcast: sibling, private: false, url: "https://feeds.test/sibling-public")
+    create(:private_feed, podcast: sibling, url: "https://feeds.test/sibling-private")
   end
 
   it "takes its label and slug from its title" do
@@ -44,7 +47,7 @@ describe Feeds::QueryFeed do
 
     assert_requested(:post, "https://rss.neuralweb.dev/feed.xml") do |req|
       urls = URI.decode_www_form(req.body).select { |k, _| k == "feed" }.map(&:last)
-      assert_equal %w[https://feeds.test/0 https://feeds.test/1 https://feeds.test/2], urls.sort
+      assert_equal %w[https://feeds.test/0 https://feeds.test/1 https://feeds.test/2 https://feeds.test/sibling-public], urls.sort
     end
     _(feed.episodes.to_a.sort_by(&:id)).must_equal [own, theirs]
     _(feed.query_status).must_match "2 of 3 matching episodes are in Feeder"
