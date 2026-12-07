@@ -14,7 +14,12 @@ module GoogleSignIn
   class Error < StandardError; end
 
   def self.enabled?
-    client_id.present?
+    client_id.present? && !local?
+  end
+
+  # A local development Feeder needs no sign-in: FEEDER_LOCAL_NO_SIGN_IN=1, honored only in development.
+  def self.local?
+    Rails.env.development? && ENV["FEEDER_LOCAL_NO_SIGN_IN"].present?
   end
 
   def self.client_id
@@ -65,12 +70,14 @@ module GoogleSignIn
     SESSION_KEY = "google.sign_in".freeze
 
     def prx_auth_token
+      return GoogleSignIn.token if GoogleSignIn.local?
       return super unless GoogleSignIn.enabled?
 
       GoogleSignIn.token if GoogleSignIn.allowed?(session[SESSION_KEY]&.fetch("email", nil))
     end
 
     def authenticate!
+      return true if GoogleSignIn.local?
       return super unless GoogleSignIn.enabled?
       return true if prx_auth_token
 
@@ -79,25 +86,26 @@ module GoogleSignIn
     end
 
     def current_user_info
+      return {"name" => "Local"} if GoogleSignIn.local?
       return super unless GoogleSignIn.enabled?
 
       session[SESSION_KEY] || {}
     end
 
     def account_for(account_id)
-      return super unless GoogleSignIn.enabled?
+      return super unless GoogleSignIn.enabled? || GoogleSignIn.local?
 
       {"name" => MirrorStations.name(account_id) || "Account #{account_id}", "type" => "StationAccount"}
     end
 
     def account_name_for(account_id)
-      return super unless GoogleSignIn.enabled?
+      return super unless GoogleSignIn.enabled? || GoogleSignIn.local?
 
       account_for(account_id)["name"]
     end
 
     def accounts_for(account_ids)
-      return super unless GoogleSignIn.enabled?
+      return super unless GoogleSignIn.enabled? || GoogleSignIn.local?
 
       account_ids.map { |id| account_for(id) }
     end
