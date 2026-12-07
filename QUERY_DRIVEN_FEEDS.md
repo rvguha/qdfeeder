@@ -24,14 +24,23 @@ query; Feeder keeps publishing, permissions, audio delivery and monetization.
 
 ```sh
 cp env-example .env   # then set:
-#   DEV_SIGN_IN_ACCOUNTS=*  ACTIVE_JOB_QUEUE_ADAPTER=async  PUBLIC_FEEDS_URL_PREFIX=
+#   QDFEEDER_GOOGLE_CLIENT_ID=…  QDFEEDER_GOOGLE_CLIENT_SECRET=…  QDFEEDER_ALLOWED_EMAILS=you@example.org
+#   ACTIVE_JOB_QUEUE_ADAPTER=async  PUBLIC_FEEDS_URL_PREFIX=
 #   FEEDER_RSS_ON_DEMAND=1  FEEDER_CDN_HOST=localhost:3002/rss  FEEDER_CDN_PRIVATE_HOST=localhost:3002/rss
 bin/rails db:create db:schema:load
 bin/rails query_feeds:mirror   # 158 Feeder-hosted public radio shows from 53 stations, from their public RSS
 bin/rails dartsass:build && bin/rails server -p 3002
 ```
 
-`DEV_SIGN_IN_ACCOUNTS` signs in without id.prx.org and works only in development. `query_feeds:mirror` reads
+## Signing in
+
+With `QDFEEDER_GOOGLE_CLIENT_ID` set, Feeder signs users in with Google instead of id.prx.org (`GoogleSignIn`):
+only the addresses in `QDFEEDER_ALLOWED_EMAILS` may sign in, and each can manage every station's podcasts.
+The OAuth client's redirect URI is `{host}/auth/google_oauth2/callback`. Station names come from
+`db/query_feeds/shows.json` (`MirrorStations`). Feed RSS under `/rss/` needs no sign-in.
+
+## The mirror
+ `query_feeds:mirror` reads
 `db/query_feeds/shows.json` (each show's real Feeder podcast id, RSS URL and station) and creates the podcasts
 with their real ids, one account per station, and episodes that keep their guids and original audio URLs.
 With `FEEDER_RSS_ON_DEMAND`, nothing is uploaded to S3: `RssController` builds a feed's RSS when it is requested,

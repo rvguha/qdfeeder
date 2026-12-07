@@ -3,23 +3,18 @@
 # Each show becomes a podcast with its real id, one account per station, and episodes that keep their
 # guids and play their original audio (enclosure_override_url), so NeuralWeb's answers match them.
 namespace :query_feeds do
-  desc "Mirror the shows in db/query_feeds/shows.json (or SHOWS=path) from their RSS into this database"
+  desc "Mirror the shows in db/query_feeds/shows.json from their RSS into this database"
   task mirror: :environment do
     raise "query_feeds:mirror is for a local prototype database, not production" if Rails.env.production?
 
-    shows = JSON.parse(File.read(ENV["SHOWS"] || Rails.root.join("db/query_feeds/shows.json")))
-    stations = shows.map { |s| s["station"] }.uniq.sort
-    accounts = stations.each_with_index.to_h { |station, i| [station, 1000 + i] }
-
-    shows.each do |show|
-      QueryFeedsMirror.new(show, accounts.fetch(show["station"])).run
+    MirrorStations.shows.each do |show|
+      QueryFeedsMirror.new(show, MirrorStations.account_id(show["station"])).run
     rescue => e
       puts "#{show["title"]}: #{e.class}: #{e.message.truncate(120)}"
     end
 
     ActiveRecord::Base.connection.reset_pk_sequence!("podcasts") # the mirror set ids itself
-    File.write(Rails.root.join("tmp/query_feeds_accounts.json"), JSON.pretty_generate(accounts))
-    puts "#{Podcast.count} podcasts, #{Episode.count} episodes; station accounts in tmp/query_feeds_accounts.json"
+    puts "#{Podcast.count} podcasts, #{Episode.count} episodes, #{MirrorStations.accounts.size} station accounts"
   end
 end
 

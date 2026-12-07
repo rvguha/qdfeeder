@@ -56,15 +56,21 @@
         </a>
         <div class="dropdown-menu dropdown-menu-end dropdown-menu-dark position-absolute shadow pb-2 text-center m-0" aria-labelledby="nav-user-dropdown">
           <div class="h2 py-3 px-4 text-nowrap"><%= current_user_name %></div>
+          <% unless GoogleSignIn.enabled? %>
           <%= link_to t(".id"), current_user_id_profile, class: "btn btn-primary-light mb-2" %>
+          <% end %>
           <% if current_user_admin? %>
              <%= link_to t(".admin"), admin_root_path, class: "dropdown-item text-primary-light" %>
              <button type="button" class="dropdown-item text-primary-light" data-bs-toggle="modal" data-bs-target="#wildcard-modal">
                <%= t(".wildcard") %>
              </button>
            <% end %>
+          <% if GoogleSignIn.enabled? %>
+          <%= link_to t(".logout"), sign_out_path, data: {turbo: false}, class: "dropdown-item text-primary-light" %>
+          <% else %>
           <%= link_to t(".reload"), refresh_sessions_path, data: {turbo: false}, class: "dropdown-item text-primary-light" %>
           <%= link_to t(".logout"), logout_sessions_path, data: {turbo: false}, class: "dropdown-item text-primary-light" %>
+          <% end %>
         </div>
       </nav>
     <% end %>

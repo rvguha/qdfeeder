@@ -1,0 +1,9 @@
+<% content_for :title, "Sign in" %>
+<div class="container py-5" style="max-width: 28rem">
+  <h1 class="h3 mb-3">Feeder: Query Driven Feeds</h1>
+  <p class="text-muted">A prototype of query-driven feeds in PRX Feeder, with episodes found by NeuralWeb.</p>
+  <% if @error %>
+    <div class="alert alert-danger"><%= @error %></div>
+  <% end %>
+  <%= button_to "Sign in with Google", sign_in_path, method: :post, class: "btn btn-primary w-100", data: {turbo: false} %>
+</div>

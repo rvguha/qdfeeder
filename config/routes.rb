@@ -94,6 +94,12 @@ Rails.application.routes.draw do
   match "/api", via: [:get], to: redirect("/api/v1")
   root "podcasts#index"
 
+  # Google sign-in (GoogleSignIn), in place of id.prx.org
+  get "sign_in", to: "google_sessions#new", as: :sign_in
+  post "sign_in", to: "google_sessions#create"
+  get "auth/google_oauth2/callback", to: "google_sessions#callback", as: :google_callback
+  get "sign_out", to: "google_sessions#destroy", as: :sign_out
+
   # RSS built on request, at the path it would have on the CDN (FEEDER_RSS_ON_DEMAND)
   get "rss/:podcast_path(/:slug)/:file_name", to: "rss#show", as: :rss, format: false,
     constraints: {podcast_path: /[^\/]+/, slug: /[^\/]+/, file_name: /[^\/]+/}
