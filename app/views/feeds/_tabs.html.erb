@@ -5,13 +5,14 @@
     <% end %>
 
     <% if feed.new_record? %>
-      <%= tab_link_to "New Feed", new_podcast_feed_path(podcast), active: true %>
+      <%= tab_link_to query_feed?(feed) ? "New Query Feed" : "New Feed", query_feed?(feed) ? new_query_podcast_feeds_path(podcast) : new_podcast_feed_path(podcast), active: true %>
     <% end %>
   </div>
   <% if policy(podcast).update? %>
     <div class="fixed-bottom col-sm-12 col-md-3 col-xl-2">
       <div class="btn-group dropup d-flex sticky-md-bottom m-4 shadow">
         <%= link_to "Add a Feed", new_podcast_feed_path(podcast), class: "btn btn-success flex-grow-1" %>
+        <%= link_to "Add a Query Feed", new_query_podcast_feeds_path(podcast), class: "btn btn-outline-success flex-grow-1 bg-body" %>
       </div>
     </div>
   <% end %>

@@ -30,6 +30,25 @@ class FeedsController < ApplicationController
     render "new"
   end
 
+  def new_query
+    @feed = Feeds::QueryFeed.new(podcast: @podcast, private: false)
+    authorize @feed
+    @feed.assign_attributes(feed_params)
+    render "new"
+  end
+
+  # GET /feeds/preview_query: what a query-driven feed's query finds now, for its form
+  def preview_query
+    @feed = Feeds::QueryFeed.new(podcast: @podcast)
+    authorize @feed
+    @feed.assign_attributes(feed_params.slice(:query, :query_scope, :display_episodes_count))
+    @preview = @feed.preview if @feed.query.present?
+  rescue NeuralWeb::Error => e
+    @error = e.message
+  ensure
+    render "preview_query", layout: false unless performed?
+  end
+
   # POST /feeds
   def create
     @feed = @podcast.feeds.new(feed_params)
@@ -38,7 +57,11 @@ class FeedsController < ApplicationController
 
     respond_to do |format|
       if @feed.save
-        @feed.set_default_episodes unless exclude_default_episodes?
+        if query_feed?
+          refresh_query_feed
+        elsif !exclude_default_episodes?
+          @feed.set_default_episodes
+        end
         @feed.copy_media
         @feed.podcast&.publish!
         format.html { redirect_to podcast_feed_path(@podcast, @feed), notice: t(".success", model: "Feed") }
@@ -55,9 +78,11 @@ class FeedsController < ApplicationController
   def update
     @feed.assign_attributes(feed_params)
     authorize @feed
+    query_changed = query_feed? && (@feed.query_changed? || @feed.query_scope_changed? || @feed.display_episodes_count_changed?)
 
     respond_to do |format|
       if @feed.save
+        refresh_query_feed if query_changed
         @feed.copy_media
         @feed.podcast&.publish!
         format.html { redirect_to podcast_feed_path(@podcast, @feed), notice: t(".success", model: "Feed") }
@@ -142,6 +167,8 @@ class FeedsController < ApplicationController
       :paid,
       :sonic_id,
       :type,
+      :query,
+      :query_scope,
       :episode_footer,
       :unique_guids,
       :import_locked,
@@ -153,6 +180,18 @@ class FeedsController < ApplicationController
       itunes_images_attributes: %i[id original_url size alt_text caption credit _destroy _retry],
       megaphone_config_attributes: [:id, :publish_enabled, :sync_blocks_rss, :token, :network_id, :network_name, :organization_id, advertising_tags: []]
     )
+  end
+
+  def query_feed?
+    @feed.is_a?(Feeds::QueryFeed)
+  end
+
+  # Fills a query-driven feed's episodes now; the controller action publishes. If NeuralWeb cannot answer,
+  # the feed is still saved and its status says why (QueryFeedRefreshJob retries on its schedule).
+  def refresh_query_feed
+    @feed.refresh!(publish: false)
+  rescue NeuralWeb::Error => e
+    flash[:error] = "Saved, but the episodes could not be found yet: #{e.message}"
   end
 
   def exclude_default_episodes?

@@ -15,6 +15,14 @@ class FeedPolicy < ApplicationPolicy
     update?
   end
 
+  def new_query?
+    update?
+  end
+
+  def preview_query?
+    update?
+  end
+
   def update?
     PodcastPolicy.new(token, resource.podcast).update? && !resource.edit_locked?
   end

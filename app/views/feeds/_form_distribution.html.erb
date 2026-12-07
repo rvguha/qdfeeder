@@ -71,7 +71,7 @@
         </div>
       </div>
 
-      <% unless feed.persisted? %>
+      <% unless feed.persisted? || query_feed?(feed) %>
         <div class="col-12 mb-2">
           <div class="form-check">
             <%= form.check_box :exclude_default_episodes %>

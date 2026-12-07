@@ -118,6 +118,7 @@ class PodcastsController < ApplicationController
       :managing_editor_email,
       :copyright,
       :complete,
+      :query_feed_participant,
       categories: [],
       default_feed_attributes: [
         :id,

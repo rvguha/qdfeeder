@@ -105,4 +105,14 @@ module FeedsHelper
   def megaphone_feed?(feed)
     feed.type == "Feeds::MegaphoneFeed"
   end
+
+  def query_feed?(feed)
+    feed.type == "Feeds::QueryFeed"
+  end
+
+  def query_scope_options(feed)
+    Feeds::QueryFeed::SCOPES.map do |scope|
+      [scope, t("feeds.form_query.scopes.#{scope}", podcast: feed.podcast&.title)]
+    end
+  end
 end

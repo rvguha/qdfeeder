@@ -332,4 +332,22 @@ describe FeedBuilder do
       assert_equal "application/x-mpegURL", alt.attribute("type").value
     end
   end
+
+  describe "query-driven feeds" do
+    let(:other) { create(:podcast, title: "Other Show", query_feed_participant: true) }
+    let(:theirs) { create(:episode_with_media, podcast: other) }
+    let(:query_feed) { Feeds::QueryFeed.create!(podcast: podcast, title: "Q", query: "q", query_scope: "network", private: false) }
+
+    it "serves another show's episode with its own guid and its own feed's enclosure" do
+      EpisodesFeed.create!(episode: theirs, feed: query_feed)
+      xml = Nokogiri::XML(FeedBuilder.new(podcast, query_feed).to_feed_xml)
+      xml.remove_namespaces!
+      item = xml.at("item")
+
+      _(item.at("guid").text).must_equal theirs.item_guid
+      _(item.at("title").text).must_equal "#{theirs.title} (Other Show)"
+      _(item.at("enclosure")["url"]).must_equal theirs.enclosure_url(feed: other.default_feed)
+      _(item.at("enclosure")["url"]).must_include "/#{other.id}/#{theirs.guid}/"
+    end
+  end
 end

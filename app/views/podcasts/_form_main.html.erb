@@ -156,6 +156,16 @@
   </div>
 </div>
 
+<div class="col-6 mb-4 d-flex align-items-center">
+  <div class="form-check">
+    <%= form.check_box :query_feed_participant %>
+    <div class="d-flex align-items-center">
+      <%= form.label :query_feed_participant %>
+      <%= help_text t(".help.query_feed_participant") %>
+    </div>
+  </div>
+</div>
+
 <div class="col-12 mb-4">
   <%= render "form_tags", podcast: podcast, form: form %>
 </div>

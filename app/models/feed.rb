@@ -147,6 +147,17 @@ class Feed < ApplicationRecord
     feed_episodes.includes(:contents, :persons, :ready_image, :transcript, :uncut, podcast: :delegated_delivery_configs, media_versions: :media_resources).feed_ready
   end
 
+  # The feed an episode's enclosure and links are built for: this one, except where a subclass draws
+  # episodes from other podcasts (Feeds::QueryFeed).
+  def item_feed(episode)
+    self
+  end
+
+  # An episode's title as this feed shows it.
+  def item_title(episode, title)
+    title
+  end
+
   def feed_episode_ids
     feed_episodes.pluck(:id)
   end

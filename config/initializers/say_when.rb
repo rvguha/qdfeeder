@@ -29,6 +29,15 @@ begin
       job_class: "Podcast",
       job_method: "release!"
     )
+    # query-driven feeds: refresh each one whose episodes are older than Feeds::QueryFeed::REFRESH_EVERY
+    SayWhen.schedule(
+      group: "application",
+      name: "refresh_query_feeds",
+      trigger_strategy: "cron",
+      trigger_options: {expression: "0 15 * * * ?", time_zone: "UTC"},
+      job_class: "Feeds::QueryFeed",
+      job_method: "refresh_due!"
+    )
   end
 rescue ActiveRecord::StatementInvalid => e
   puts "Failed to init say_when job: #{e.inspect}"

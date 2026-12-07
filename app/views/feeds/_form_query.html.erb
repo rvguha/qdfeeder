@@ -1,0 +1,45 @@
+<div class="col-12 mb-4">
+  <div class="card shadow border-0">
+    <div class="card-header card-header-light d-flex justify-content-between">
+      <h2 class="card-title h5 flex-grow-1"><%= t(".title") %></h2>
+    </div>
+    <div class="card-body">
+      <p><%= t(".description") %></p>
+      <%= form.hidden_field :type, value: "Feeds::QueryFeed" if feed.new_record? %>
+
+      <div class="col-12 mb-4">
+        <div class="form-floating input-group">
+          <%= form.text_area :query, rows: 2, style: "height: 5rem", placeholder: t(".placeholder") %>
+          <%= form.label :query, required: true %>
+          <%= field_help_text t(".help.query") %>
+        </div>
+      </div>
+
+      <div class="col-12 mb-4">
+        <div class="form-floating input-group">
+          <%= form.select :query_scope, query_scope_options(feed) %>
+          <%= form.label :query_scope %>
+          <%= field_help_text t(".help.query_scope") %>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <%= form.button t(".preview"), type: "submit", name: nil, class: "btn btn-outline-primary",
+              formaction: preview_query_podcast_feeds_path(podcast), formmethod: "get", formnovalidate: true,
+              data: {turbo_frame: "query_preview"} %>
+        <% if feed.query_refreshed_at %>
+          <small class="text-muted">
+            <%= t(".refreshed", time: time_ago_in_words(feed.query_refreshed_at)) %>
+            <%= feed.query_status %>
+          </small>
+        <% end %>
+      </div>
+
+      <%= turbo_frame_tag "query_preview" do %>
+        <% if feed.persisted? %>
+          <%= render "query_episodes", feed: feed, episodes: feed.episodes.includes(:podcast).limit(feed.display_episodes_count || Feeds::QueryFeed::DEFAULT_COUNT) %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

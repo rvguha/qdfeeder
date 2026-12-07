@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_174217) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "uuid-ossp"
@@ -40,8 +40,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_174217) do
     t.string "staged_alternate_asset_id"
     t.integer "status", null: false
     t.datetime "updated_at", null: false
-    t.index ["episode_id"], name: "index_apple_hls_alternate_assets_on_episode_id"
     t.index ["apple_show_id", "feeder_guid"], name: "idx_apple_hls_alternate_assets_unique_key", unique: true
+    t.index ["episode_id"], name: "index_apple_hls_alternate_assets_on_episode_id"
   end
 
   create_table "apple_hls_configs", force: :cascade do |t|
@@ -263,6 +263,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_174217) do
     t.string "new_feed_url"
     t.integer "podcast_id"
     t.boolean "private", default: true
+    t.text "query"
+    t.datetime "query_refreshed_at"
+    t.string "query_scope"
+    t.text "query_status"
     t.string "slug"
     t.text "subtitle"
     t.text "summary"
@@ -451,6 +455,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_174217) do
     t.string "prx_account_uri"
     t.string "prx_uri"
     t.datetime "published_at", precision: nil
+    t.boolean "query_feed_participant", default: false, null: false
     t.text "restrictions"
     t.boolean "serial_order", default: false
     t.datetime "source_updated_at", precision: nil

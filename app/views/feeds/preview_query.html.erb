@@ -1,0 +1,24 @@
+<%= turbo_frame_tag "query_preview" do %>
+  <% if @error %>
+    <div class="alert alert-warning mb-0"><%= @error %></div>
+  <% elsif @preview.nil? %>
+    <p class="text-muted mb-0"><%= t("feeds.form_query.enter_query") %></p>
+  <% else %>
+    <p class="small text-muted">
+      <%= t("feeds.form_query.found", in_feeder: @preview.episodes.size, found: @preview.matches.size,
+            indexed: @preview.feeds_indexed, asked: @preview.feeds_asked) %>
+    </p>
+    <%= render "query_episodes", feed: @feed, episodes: @preview.episodes %>
+    <% missing = @preview.matches.reject(&:episode) %>
+    <% if missing.any? %>
+      <details class="mt-3">
+        <summary class="small text-muted"><%= t("feeds.form_query.not_in_feeder", count: missing.size) %></summary>
+        <ul class="small text-muted mt-2">
+          <% missing.each do |m| %>
+            <li><%= m.result.title %> (<%= m.result.show %>)</li>
+          <% end %>
+        </ul>
+      </details>
+    <% end %>
+  <% end %>
+<% end %>

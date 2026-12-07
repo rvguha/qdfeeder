@@ -23,6 +23,12 @@
           <% if feed.persisted? %>
             <%= render "form_audio_format", podcast: podcast, feed: feed, form: form, lock_format: true %>
           <% end %>
+        <% elsif query_feed?(feed) %>
+          <%= render "form_query", podcast: podcast, feed: feed, form: form %>
+          <%= render "form_main", podcast: podcast, feed: feed, form: form %>
+          <%= render "form_auth", podcast: podcast, feed: feed, form: form %>
+          <%= render "form_itunes_image", podcast: podcast, feed: feed, form: form %>
+          <%= render "form_feed_image", podcast: podcast, feed: feed, form: form %>
         <% else %> <%# custom feeds %>
           <%= render "form_main", podcast: podcast, feed: feed, form: form %>
           <%= render "form_auth", podcast: podcast, feed: feed, form: form %>

@@ -480,6 +480,8 @@ en:
         paid: Paid Ads
         private: Private (unlisted)
         published_url: Private Feed URL
+        query: Query
+        query_scope: Content Scope
         slug: Slug
         sonic_id: Sonic IDs
         subtitle: Teaser
@@ -554,6 +556,7 @@ en:
         author_name: Author Name
         categories: Categories
         complete: The podcast is complete
+        query_feed_participant: Include in Query Feeds
         copyright: Copyright
         description: Description
         donation_url: Donation Form
@@ -1035,6 +1038,25 @@ en:
         import_locked: Tell other hosting services this feed should not be imported.
       title: Distribution
       exclude_episodes_label: Skip Default Feed Episodes
+    form_query:
+      title: Query Driven Feed
+      description: This feed's episodes are the ones that match a query, found by NeuralWeb's index of public radio. They can come from this podcast, from your station's other podcasts, or from every participating podcast. The feed updates itself as new matching episodes appear, and episodes from other shows keep their own audio, ads and analytics.
+      placeholder: The politics of climate change in the age of Trump
+      preview: Preview Episodes
+      refreshed: Updated %{time} ago.
+      none: No episodes match yet.
+      enter_query: Enter a query to see the episodes it finds.
+      found: "%{in_feeder} of the %{found} episodes found are in Feeder (%{indexed} of %{asked} podcasts in scope are indexed)."
+      not_in_feeder:
+        one: 1 episode found is not in Feeder
+        other: "%{count} episodes found are not in Feeder"
+      help:
+        query: What the feed is about, in plain words. Episodes are chosen by meaning, not keywords.
+        query_scope: Which podcasts the feed may draw episodes from.
+      scopes:
+        podcast: "This podcast (%{podcast})"
+        station: All podcasts from this station
+        network: All participating public radio podcasts
     form_megaphone_config:
       title: Megaphone Integration Configuration
       description: Below configure the API token and network ID to integrate Dovetail publishing episode audio to Megaphone.
@@ -1374,6 +1396,7 @@ en:
         author_email: Set the author email for this podcast.
         author_name: Set the author name for this podcast.
         complete: Checking the box indicates that the podcast is complete and you will not post any more episodes in the future.
+        query_feed_participant: Let other stations' query-driven feeds include this podcast's episodes. They keep this podcast's audio, ads and analytics.
         copyright: Copyright notice for content in the podcast.
         description: A full description of this podcast.
         explicit: In accordance with <a href="https://help.apple.com/itc/podcasts_connect/#/itc1723472cb" target="_blank">the requirements for Apple Podcasts podcast content</a>, do any of your podcast episodes contain explicit material?

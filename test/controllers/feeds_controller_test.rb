@@ -1,6 +1,9 @@
 require "test_helper"
+require "support/neural_web_stub"
 
 class FeedsControllerTest < ActionDispatch::IntegrationTest
+  include NeuralWebStub
+
   let(:podcast) { create(:podcast, prx_account_uri: "/api/v1/accounts/123") }
   let(:feed) { create(:feed, podcast: podcast, private: false) }
   let(:locked_feed) { create(:feed, podcast: podcast, private: false, edit_locked: true) }
@@ -1048,5 +1051,62 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     podcast.update(prx_account_uri: "/api/v1/accounts/456")
     get podcast_feed_url(podcast, feed)
     assert_response :forbidden
+  end
+
+  test "offers a query-driven feed form" do
+    get new_query_podcast_feeds_url(podcast)
+
+    assert_response :success
+    assert_select 'input[name="feed[type]"][value="Feeds::QueryFeed"]'
+    assert_select 'textarea[name="feed[query]"]'
+    assert_select 'select[name="feed[query_scope]"] option', count: 3
+  end
+
+  test "previews what a query finds" do
+    episode = create(:episode, podcast: podcast, title: "Carbon capture")
+    stub_neural_web([[episode.item_guid, "Carbon capture", podcast.title], ["prx_1_x", "Not here", "Elsewhere"]])
+
+    get preview_query_podcast_feeds_url(podcast), params: {feed: {query: "climate", query_scope: "station"}}
+
+    assert_response :success
+    assert_select "turbo-frame#query_preview li", text: /Carbon capture/
+    assert_select "details summary", text: /1 episode found is not in Feeder/
+  end
+
+  test "shows why a preview found nothing" do
+    stub_neural_web([], status: 404)
+    get preview_query_podcast_feeds_url(podcast), params: {feed: {query: "climate", query_scope: "podcast"}}
+    assert_response :success
+    assert_select ".alert", text: /not in the NeuralWeb index|none of the/
+  end
+
+  test "creates a query-driven feed with the episodes found" do
+    episode = create(:episode, podcast: podcast)
+    stub_neural_web([[episode.item_guid, episode.title, podcast.title]])
+
+    assert_difference("Feeds::QueryFeed.count") do
+      post podcast_feeds_url(podcast), params: {feed: {type: "Feeds::QueryFeed", title: "Climate & Politics",
+                                                       query: "climate politics", query_scope: "station", private: false}}
+    end
+
+    feed = Feeds::QueryFeed.last
+    assert_redirected_to podcast_feed_url(podcast, feed)
+    assert_equal [episode], feed.episodes.to_a
+    assert_equal "climate-politics", feed.slug
+  end
+
+  test "finds the episodes again when the query changes" do
+    feed = Feeds::QueryFeed.create!(podcast: podcast, title: "Climate", query: "climate", private: false)
+    episode = create(:episode, podcast: podcast)
+    stub_neural_web([[episode.item_guid, episode.title, podcast.title]])
+
+    put podcast_feed_url(podcast, feed), params: {feed: {query: "climate and drought", lock_version: feed.lock_version}}
+
+    assert_redirected_to podcast_feed_url(podcast, feed)
+    assert_equal [episode], feed.reload.episodes.to_a
+    assert_requested(:post, "https://rss.neuralweb.dev/feed.xml", times: 1)
+
+    put podcast_feed_url(podcast, feed), params: {feed: {title: "Renamed", lock_version: feed.lock_version}}
+    assert_requested(:post, "https://rss.neuralweb.dev/feed.xml", times: 1) # the query did not change
   end
 end

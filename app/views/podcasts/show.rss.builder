@@ -126,24 +126,25 @@ xml.rss "xmlns:atom" => "http://www.w3.org/2005/Atom",
     xml.podcast :locked, @feed.import_locked ? "yes" : "no"
 
     @episodes.each_with_index do |ep, index|
+      item_feed = @feed.item_feed(ep)
       xml.item do
         xml.guid(episode_guid(ep, @feed), isPermaLink: !!ep.is_perma_link)
-        xml.title(episode_title(ep, @feed))
+        xml.title(@feed.item_title(ep, episode_title(ep, @feed)))
         xml.pubDate ep.published_at.utc.rfc2822
-        xml.link ep.url || ep.enclosure_url(@feed)
+        xml.link ep.url || ep.enclosure_url(feed: item_feed)
         xml.description { xml.cdata!(episode_description(ep, @feed)) }
         # TODO: may not reflect the content_type/file_size of replaced media
         if ep.media?
           xml.enclosure(
-            url: ep.enclosure_url(feed: @feed),
-            type: ep.enclosure_content_type(feed: @feed),
-            length: ep.enclosure_file_size(feed: @feed)
+            url: ep.enclosure_url(feed: item_feed),
+            type: ep.enclosure_content_type(feed: item_feed),
+            length: ep.enclosure_file_size(feed: item_feed)
           )
         end
 
         if ep.complete_alternate_media_resource
           xml.podcast :alternateEnclosure, type: ep.enclosure_alt_content_type do
-            xml.podcast :source, uri: ep.enclosure_alt_url(feed: @feed)
+            xml.podcast :source, uri: ep.enclosure_alt_url(feed: item_feed)
           end
         end
 
@@ -185,9 +186,9 @@ xml.rss "xmlns:atom" => "http://www.w3.org/2005/Atom",
           if ep.media?
             # TODO: may not reflect the file_size/content_type/ of replaced media
             xml.media(:content,
-              fileSize: ep.enclosure_file_size(feed: @feed),
-              type: ep.enclosure_content_type(feed: @feed),
-              url: ep.enclosure_url(feed: @feed))
+              fileSize: ep.enclosure_file_size(feed: item_feed),
+              type: ep.enclosure_content_type(feed: item_feed),
+              url: ep.enclosure_url(feed: item_feed))
           end
 
           if ep.ready_transcript
