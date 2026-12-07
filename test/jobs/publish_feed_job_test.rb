@@ -43,6 +43,15 @@ describe PublishFeedJob do
       end
     end
 
+    it "uploads nothing when RSS is built on request" do
+      ENV["FEEDER_RSS_ON_DEMAND"] = "1"
+      job.stub(:s3_client, -> { raise "no upload expected" }) do
+        refute_nil job.save_file(podcast, feed)
+      end
+    ensure
+      ENV.delete("FEEDER_RSS_ON_DEMAND")
+    end
+
     describe "#update_first_publish_episodes" do
       it "only records a timestamp if it's published to the default feed" do
         assert_nil podcast.episodes.first.first_rss_published_at

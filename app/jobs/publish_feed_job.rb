@@ -127,13 +127,18 @@ class PublishFeedJob < ApplicationJob
     notify_rss_published(podcast, feed)
   end
 
+  def rss_on_demand?
+    ENV["FEEDER_RSS_ON_DEMAND"].present?
+  end
+
   def save_file(podcast, feed, options = {})
     rss = FeedBuilder.new(podcast, feed)
     opts = default_options.merge(options)
     opts[:body] = rss.to_feed_xml
     opts[:bucket] = s3_bucket
     opts[:key] = feed.path
-    @put_object = s3_client.put_object(opts)
+    # served by RssController instead, built when it is asked for
+    @put_object = s3_client.put_object(opts) unless rss_on_demand?
     rss
   end
 

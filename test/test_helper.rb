@@ -10,6 +10,7 @@ ENV["PLAY_HOST"] = "play.prx.org"
 ENV["PRX_HOST"] = "www.prx.org"
 ENV["DOVETAIL_HOST"] = "dovetail.prxu.org"
 ENV["PUBLIC_FEEDS_URL_PREFIX"] = "https://publicfeeds.net/f"
+ENV.delete("FEEDER_RSS_ON_DEMAND") # tests upload to (stubbed) S3 unless one says otherwise
 ENV["FEEDER_STORAGE_BUCKET"] = "test-prx-feed"
 ENV["ANNOUNCE_RESOURCE_PREFIX"] = "test"
 ENV["AWS_ACCOUNT_ID"] = "12345678"

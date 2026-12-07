@@ -94,6 +94,10 @@ Rails.application.routes.draw do
   match "/api", via: [:get], to: redirect("/api/v1")
   root "podcasts#index"
 
+  # RSS built on request, at the path it would have on the CDN (FEEDER_RSS_ON_DEMAND)
+  get "rss/:podcast_path(/:slug)/:file_name", to: "rss#show", as: :rss, format: false,
+    constraints: {podcast_path: /[^\/]+/, slug: /[^\/]+/, file_name: /[^\/]+/}
+
   unless Rails.configuration.consider_all_requests_local
     match "/", via: :all, to: "errors#not_allowed"
     match "*unmatched", via: :all, to: "errors#not_found"

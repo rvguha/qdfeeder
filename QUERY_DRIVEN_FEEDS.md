@@ -23,7 +23,9 @@ query; Feeder keeps publishing, permissions, audio delivery and monetization.
 ## Running locally
 
 ```sh
-cp env-example .env   # then: DEV_SIGN_IN_ACCOUNTS=*, ACTIVE_JOB_QUEUE_ADAPTER=async, PUBLIC_FEEDS_URL_PREFIX=
+cp env-example .env   # then set:
+#   DEV_SIGN_IN_ACCOUNTS=*  ACTIVE_JOB_QUEUE_ADAPTER=async  PUBLIC_FEEDS_URL_PREFIX=
+#   FEEDER_RSS_ON_DEMAND=1  FEEDER_CDN_HOST=localhost:3002/rss  FEEDER_CDN_PRIVATE_HOST=localhost:3002/rss
 bin/rails db:create db:schema:load
 bin/rails query_feeds:mirror   # 158 Feeder-hosted public radio shows from 53 stations, from their public RSS
 bin/rails dartsass:build && bin/rails server -p 3002
@@ -32,4 +34,6 @@ bin/rails dartsass:build && bin/rails server -p 3002
 `DEV_SIGN_IN_ACCOUNTS` signs in without id.prx.org and works only in development. `query_feeds:mirror` reads
 `db/query_feeds/shows.json` (each show's real Feeder podcast id, RSS URL and station) and creates the podcasts
 with their real ids, one account per station, and episodes that keep their guids and original audio URLs.
-Publishing to S3 is not set up locally; use the `.rss` preview.
+With `FEEDER_RSS_ON_DEMAND`, nothing is uploaded to S3: `RssController` builds a feed's RSS when it is requested,
+at the path it would have on the CDN (`/rss/{podcast}/{slug}/{file}`, cached 5 minutes; a private feed needs
+`?auth=` with one of its tokens). Point `FEEDER_CDN_HOST` at it and every feed's published URL is served live.
