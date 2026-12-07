@@ -29,6 +29,11 @@ class Feeds::QueryFeed < Feed
     Feed.model_name
   end
 
+  # Its episodes are older than REFRESH_EVERY.
+  def due?
+    query_refreshed_at.nil? || query_refreshed_at < REFRESH_EVERY.ago
+  end
+
   def self.refresh_due!
     due.find_each do |feed|
       feed.refresh!

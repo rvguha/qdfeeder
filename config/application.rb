@@ -44,6 +44,8 @@ module Feeder
     config.action_controller.forgery_protection_origin_check = false
 
     config.active_job.queue_adapter = :shoryuken
+    # A Feeder without SQS (the query-driven feeds prototype) runs jobs in-process: ACTIVE_JOB_QUEUE_ADAPTER=async
+    config.active_job.queue_adapter = ENV["ACTIVE_JOB_QUEUE_ADAPTER"].to_sym if ENV["ACTIVE_JOB_QUEUE_ADAPTER"].present?
     config.active_job.queue_name_prefix =
       if ENV["ANNOUNCE_RESOURCE_PREFIX"].present?
         ENV["ANNOUNCE_RESOURCE_PREFIX"]

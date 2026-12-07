@@ -1,9 +1,6 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
-  # A local Feeder without SQS can run jobs in-process: ACTIVE_JOB_QUEUE_ADAPTER=async
-  config.active_job.queue_adapter = ENV["ACTIVE_JOB_QUEUE_ADAPTER"].to_sym if ENV["ACTIVE_JOB_QUEUE_ADAPTER"].present?
-
   # Settings specified here will take precedence over those in config/application.rb.
 
   # Make code changes take effect immediately without server restart.

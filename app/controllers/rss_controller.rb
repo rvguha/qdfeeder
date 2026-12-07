@@ -11,11 +11,21 @@ class RssController < ApplicationController
     feed = find_feed
     return head(:not_found) unless feed
 
+    refresh(feed) if feed.is_a?(Feeds::QueryFeed) && feed.due?
+
     expires_in CACHE_FOR, public: feed.public?
     render xml: FeedBuilder.new(feed.podcast, feed).to_feed_xml, content_type: "application/rss+xml"
   end
 
   private
+
+  # Where nothing runs between requests (Cloud Run), a query-driven feed catches up when it is read.
+  # If NeuralWeb cannot answer, the feed goes out with the episodes it had.
+  def refresh(feed)
+    feed.refresh!(publish: false)
+  rescue NeuralWeb::Error => e
+    Rails.logger.warn("Query feed #{feed.id} served without refreshing", error: e.message)
+  end
 
   def find_feed
     podcast = Podcast.find_by(path: params[:podcast_path]) || Podcast.find_by(path: nil, id: params[:podcast_path].to_i)
