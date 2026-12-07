@@ -1058,9 +1058,12 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select 'input[name="feed[type]"][value="Feeds::QueryFeed"]'
+    assert_select 'input[name="feed[title]"]', count: 1
     assert_select 'textarea[name="feed[query]"]'
-    assert_select 'select[name="feed[query_scope]"] option', count: 3
-    assert_select 'select[name="feed[query_scope]"] option[value="network"]', text: "All participating public radio podcasts"
+    assert_select 'input[type="radio"][name="feed[query_scope]"]', count: 3
+    assert_select 'label[for="feed_query_scope_network"]', text: "All participating public radio stations"
+    assert_select "button", text: "Preview feed definition"
+    assert_select "a", text: "Manually curated subfeed"
   end
 
   test "previews what a query finds" do

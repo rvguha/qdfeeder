@@ -5,6 +5,8 @@
       <%= form.label :label, required: true %>
     </div>
   </div>
+<% elsif local_assigns[:title_elsewhere] %>
+  <%# a query-driven feed asks for its title first; its label follows the title %>
 <% else %>
   <div class="col-6 mb-4">
     <div class="form-floating input-group">

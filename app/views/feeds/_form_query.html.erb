@@ -9,31 +9,45 @@
 
       <div class="col-12 mb-4">
         <div class="form-floating input-group">
-          <%= form.text_area :query, rows: 2, style: "height: 5rem", placeholder: t(".placeholder") %>
-          <%= form.label :query, required: true %>
-          <%= field_help_text t(".help.query") %>
+          <%= form.text_field :title, placeholder: t(".title_placeholder") %>
+          <%= form.label :title, t(".feed_title"), required: true %>
         </div>
       </div>
 
       <div class="col-12 mb-4">
         <div class="form-floating input-group">
-          <%= form.select :query_scope, query_scope_options(feed) %>
-          <%= form.label :query_scope %>
-          <%= field_help_text t(".help.query_scope") %>
+          <%= form.text_area :query, rows: 2, style: "height: 5rem", placeholder: t(".placeholder") %>
+          <%= form.label :query, t(".query_label"), required: true %>
+          <%= field_help_text t(".help.query") %>
         </div>
       </div>
 
+      <fieldset class="col-12 mb-3">
+        <legend class="fs-6 text-muted mb-2"><%= t(".scope_label") %></legend>
+        <% query_scope_options(feed).each do |label, scope| %>
+          <div class="form-check">
+            <%= form.radio_button :query_scope, scope, class: "form-check-input" %>
+            <%= form.label "query_scope_#{scope}", label, class: "form-check-label" %>
+          </div>
+        <% end %>
+      </fieldset>
+
+      <p class="text-success mb-3">
+        <span class="material-icons align-middle fs-5" aria-hidden="true">check_circle</span>
+        <%= t(".preserve") %>
+      </p>
+
       <div class="d-flex align-items-center gap-3 mb-3">
-        <%= form.button t(".preview"), type: "submit", name: nil, class: "btn btn-outline-primary",
+        <%= form.button t(".preview"), type: "submit", name: nil, class: "btn btn-dark flex-grow-1",
               formaction: preview_query_podcast_feeds_path(podcast), formmethod: "get", formnovalidate: true,
               data: {turbo_frame: "query_preview"} %>
-        <% if feed.query_refreshed_at %>
-          <small class="text-muted">
-            <%= t(".refreshed", time: time_ago_in_words(feed.query_refreshed_at)) %>
-            <%= feed.query_status %>
-          </small>
-        <% end %>
       </div>
+      <% if feed.query_refreshed_at %>
+        <p class="small text-muted">
+          <%= t(".refreshed", time: time_ago_in_words(feed.query_refreshed_at)) %>
+          <%= feed.query_status %>
+        </p>
+      <% end %>
 
       <%= turbo_frame_tag "query_preview" do %>
         <% if feed.persisted? %>

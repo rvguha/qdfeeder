@@ -112,7 +112,7 @@ module FeedsHelper
 
   def query_scope_options(feed)
     Feeds::QueryFeed::SCOPES.map do |scope|
-      [t("feeds.form_query.scopes.#{scope}", podcast: feed.podcast&.title), scope]
+      [t("feeds.form_query.scopes.#{scope}"), scope]
     end
   end
 end

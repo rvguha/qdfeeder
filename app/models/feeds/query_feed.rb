@@ -20,6 +20,7 @@ class Feeds::QueryFeed < Feed
     end
   end
 
+  validates :title, presence: true
   validates :query, presence: true, length: {maximum: 300}
   validates :query_scope, inclusion: {in: SCOPES}
 
